@@ -47,7 +47,9 @@ resolve_agent_dir() {
       ;;
   esac
 
-  test -d "$candidate" || fail "current Agent directory missing: $candidate"
+  if [[ ! -d "$candidate" ]]; then
+    fail "current Agent directory does not exist: $candidate; set CURRENT_AGENT_DIR to an existing checkout or update $pointer_file"
+  fi
   (cd "$candidate" && pwd -P)
 }
 

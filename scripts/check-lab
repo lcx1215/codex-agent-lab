@@ -11,13 +11,27 @@ fail() {
   exit 1
 }
 
-for file in AGENTS.md CLAUDE.md README.md SECURITY.md .current-agent .gitignore; do
+for file in AGENTS.md CLAUDE.md README.md SECURITY.md .gitignore; do
   [[ -f "$lab_root/$file" ]] || fail "missing $file"
 done
 
-for directory in scripts tests workspaces .worktrees; do
+for directory in scripts tests workspaces; do
   [[ -d "$lab_root/$directory" ]] || fail "missing $directory/"
 done
+
+# .worktrees/ is gitignored local storage, so a clean checkout does not have it.
+if [[ -d "$lab_root/.worktrees" ]]; then
+  printf '.worktrees: present\n'
+else
+  printf 'SKIP: .worktrees/ not initialized (gitignored local storage, created on demand)\n'
+fi
+
+# .current-agent is optional machine-local state; loads only when present.
+if [[ -f "$lab_root/.current-agent" ]]; then
+  printf '.current-agent: present\n'
+else
+  printf 'SKIP: .current-agent not configured (set CURRENT_AGENT_DIR or create it)\n'
+fi
 
 required_scripts=(
   check-current-agent

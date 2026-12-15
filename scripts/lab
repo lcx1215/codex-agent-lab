@@ -46,7 +46,8 @@ def resolve_target(raw_target: str | None, current_agent: bool) -> Path:
     if current_agent:
         result = run([str(SCRIPTS_DIR / "check-current-agent"), "--print-path"])
         if result.returncode != 0:
-            raise LabError("current Agent validation failed")
+            detail = (result.stderr or result.stdout).strip()
+            raise LabError(detail or "current Agent validation failed")
         raw_target = result.stdout.strip()
     elif raw_target is None:
         raw_target = os.getcwd()
